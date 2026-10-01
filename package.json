@@ -27,7 +27,7 @@
     "test": "npm run build && node ./bin/whatver node"
   },
   "devDependencies": {
-    "@types/node": "^25.9.4",
+    "@types/node": "^25.9.8",
     "esbuild": "^0.28.1",
     "typescript": "^6.0.3"
   },
