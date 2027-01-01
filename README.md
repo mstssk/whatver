@@ -30,4 +30,21 @@ We don't want to take care about "what a option is to show version for this comm
 
 ## Version args repository
 
-https://github.com/mstssk/whatver-repo
+The installed CLI includes a snapshot of the version arguments from
+[whatver-repo](https://github.com/mstssk/whatver-repo). Known commands work
+offline, even on the first run. Only the argument is cached. The CLI still
+runs the command each time, so it reports the version currently installed.
+Commands missing from the snapshot use the online repository as before.
+
+### Refreshing the snapshot before a release
+
+From this repository, with a clean checkout of `whatver-repo` alongside it,
+run the following commands and review the changes to `src/version-args.ts`.
+
+```sh
+node scripts/update-cache.mjs ../whatver-repo/data "$(git -C ../whatver-repo rev-parse HEAD)"
+npm test
+```
+
+The generated table records the source commit and uses the same [MIT license](LICENSE)
+as this project. Updated arguments reach users when they install the new release.
