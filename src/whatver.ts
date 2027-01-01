@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { versionArgs } from "./version-args";
 
 const DEFAULT_REPO =
   "https://raw.githubusercontent.com/mstssk/whatver-repo/master";
@@ -17,7 +18,16 @@ if (process.argv[2]) {
  * @param {string} command
  */
 async function main(command: string) {
-  command = sanitizeCommand(command);
+  const name = command.trim();
+  const cached = versionArgs.get(name);
+  // Keep exact names such as "docker-sync" for known entries.
+  command = cached ? name : sanitizeCommand(command);
+  const verarg = cached ?? (await fetchVersionArg(command));
+  const cmd = spawn(command, [verarg], { stdio: "inherit" });
+  cmd.on("close", (code) => process.exit(code ?? undefined));
+}
+
+async function fetchVersionArg(command: string): Promise<string> {
   const url = resolveUrl(command);
   const res = await fetch(url);
   if (res.status !== 200) {
@@ -31,8 +41,7 @@ async function main(command: string) {
   if (!verarg) {
     throw new Error("missing verarg");
   }
-  const cmd = spawn(command, [verarg], { stdio: "inherit" });
-  cmd.on("close", (code) => process.exit(code ?? undefined));
+  return verarg;
 }
 
 function sanitizeCommand(command: string) {
@@ -55,7 +64,7 @@ function resolveUrl(command: string): string {
 function buildContributionMessage(command: string): string {
   const filename = `${command}.json`;
   const url = new URL(
-    "https://github.com/mstssk/whatver-repo/new/master/data/"
+    "https://github.com/mstssk/whatver-repo/new/master/data/",
   );
   url.pathname += filename;
   url.searchParams.append("filename", filename);
